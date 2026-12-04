@@ -13,10 +13,15 @@ class VerifyCsrfTokenTest extends TestCase
 {
     private function middleware(): VerifyCsrfToken
     {
-        return new VerifyCsrfToken(
+        return new class(
             $this->app,
             new Encrypter(random_bytes(32), 'AES-256-CBC')
-        );
+        ) extends VerifyCsrfToken {
+            protected function runningUnitTests(): bool
+            {
+                return false;
+            }
+        };
     }
 
     private function requestWithSession(string $method): Request
