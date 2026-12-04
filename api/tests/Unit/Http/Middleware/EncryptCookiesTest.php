@@ -1,12 +1,12 @@
 <?php
 
-namespace Tests\\Unit\\Http\\Middleware;
+namespace Tests\Unit\Http\Middleware;
 
-use App\\Http\\Middleware\\EncryptCookies;
-use Illuminate\\Encryption\\Encrypter;
-use Illuminate\\Http\\Request;
-use Symfony\\Component\\HttpFoundation\\Response;
-use Tests\\TestCase;
+use App\Http\Middleware\EncryptCookies;
+use Illuminate\Encryption\Encrypter;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Tests\TestCase;
 
 /** Covers application cookie-encryption middleware behavior. */
 class EncryptCookiesTest extends TestCase
