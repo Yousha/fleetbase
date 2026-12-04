@@ -3,12 +3,22 @@
 namespace Tests\Unit\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Console\OutputStyle;
+use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Tests\TestCase;
 
 /** Exercises RunsComposer with real local processes, without process mocks. */
 class RunsComposerTest extends TestCase
 {
+    private function attachOutput(Command $command): BufferedOutput
+    {
+        $output = new BufferedOutput();
+        $command->setOutput(new OutputStyle(new ArrayInput([]), $output));
+
+        return $output;
+    }
+
     public function test_runs_command_in_the_requested_working_directory_and_streams_output(): void
     {
         $directory = sys_get_temp_dir() . '/fleetbase-runs-composer-' . bin2hex(random_bytes(6));
@@ -16,7 +26,7 @@ class RunsComposerTest extends TestCase
 
         try {
             $command = new class extends Command {
-                use \App\Console\Commands\Concerns\RunsComposer;
+                use \\App\Console\Commands\Concerns\RunsComposer;
 
                 protected $signature = 'test:runs-composer';
 
@@ -25,8 +35,7 @@ class RunsComposerTest extends TestCase
                     return $this->runComposer($cwd, $arguments);
                 }
             };
-            $output = new BufferedOutput();
-            $command->setOutput($output);
+            $output = $this->attachOutput($command);
 
             $result = $command->executeComposer($directory, [
                 PHP_BINARY,
@@ -48,7 +57,7 @@ class RunsComposerTest extends TestCase
     public function test_process_result_reports_a_non_zero_exit_code(): void
     {
         $command = new class extends Command {
-            use \App\Console\Commands\Concerns\RunsComposer;
+            use \\App\Console\Commands\Concerns\RunsComposer;
 
             protected $signature = 'test:runs-composer-failure';
 
@@ -57,7 +66,7 @@ class RunsComposerTest extends TestCase
                 return $this->runComposer($cwd, $arguments);
             }
         };
-        $command->setOutput(new BufferedOutput());
+        $this->attachOutput($command);
 
         $result = $command->executeComposer(sys_get_temp_dir(), [
             PHP_BINARY,
@@ -73,7 +82,7 @@ class RunsComposerTest extends TestCase
     public function test_output_callback_writes_stream_content_to_the_command_output(): void
     {
         $command = new class extends Command {
-            use \App\Console\Commands\Concerns\RunsComposer;
+            use \\App\Console\Commands\Concerns\RunsComposer;
 
             protected $signature = 'test:runs-composer-output';
 
@@ -83,8 +92,7 @@ class RunsComposerTest extends TestCase
             }
         };
 
-        $output = new BufferedOutput();
-        $command->setOutput($output);
+        $output = $this->attachOutput($command);
         $command->relay('out', 'stdout');
         $command->relay('err', 'stderr');
 
