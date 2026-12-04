@@ -11,14 +11,25 @@ use Tests\TestCase;
 /** Covers application cookie-encryption middleware behavior. */
 class EncryptCookiesTest extends TestCase
 {
-    private function encrypter(): Encrypter
+    private function middleware(): EncryptCookies
     {
-        return new Encrypter(random_bytes(32), 'AES-256-CBC');
+        return new class(new Encrypter(random_bytes(32), 'AES-256-CBC')) extends EncryptCookies {
+            public function decryptForTest(string $name, string $value): ?string
+            {
+                return $this->decryptCookie($name, $value);
+            }
+
+            /** @return array<int, string> */
+            public function excludedCookies(): array
+            {
+                return $this->except;
+            }
+        };
     }
 
     public function test_response_cookies_are_encrypted_and_decrypted(): void
     {
-        $middleware = new EncryptCookies($this->encrypter());
+        $middleware = $this->middleware();
         $request = Request::create('/');
 
         $response = $middleware->handle($request, function (Request $request) {
@@ -33,14 +44,12 @@ class EncryptCookiesTest extends TestCase
         $this->assertNotSame('plain-value', $cookie->getValue());
         $this->assertSame(
             'plain-value',
-            $middleware->decryptCookie($cookie->getName(), $cookie->getValue())
+            $middleware->decryptForTest($cookie->getName(), $cookie->getValue())
         );
     }
 
     public function test_no_application_cookie_names_are_excluded_from_encryption(): void
     {
-        $middleware = new EncryptCookies($this->encrypter());
-
-        $this->assertSame([], $middleware->getExcept());
+        $this->assertSame([], $this->middleware()->excludedCookies());
     }
 }
