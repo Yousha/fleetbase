@@ -37,8 +37,9 @@ class RunsComposerTest extends TestCase
             $this->assertTrue($result->successful());
             $this->assertStringContainsString($directory, $result->output());
             $this->assertStringContainsString('stderr-output', $result->errorOutput());
-            $this->assertStringContainsString($directory, $output->fetch());
-            $this->assertStringContainsString('stderr-output', $output->fetch());
+            $consoleOutput = $output->fetch();
+            $this->assertStringContainsString($directory, $consoleOutput);
+            $this->assertStringContainsString('stderr-output', $consoleOutput);
         } finally {
             rmdir($directory);
         }
