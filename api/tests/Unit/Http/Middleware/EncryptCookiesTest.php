@@ -42,8 +42,8 @@ class EncryptCookiesTest extends TestCase
         $cookie = $response->headers->getCookies()[0];
 
         $this->assertNotSame('plain-value', $cookie->getValue());
-        $this->assertSame(
-            'plain-value',
+        $this->assertStringEndsWith(
+            '|plain-value',
             $middleware->decryptForTest($cookie->getName(), $cookie->getValue())
         );
     }
