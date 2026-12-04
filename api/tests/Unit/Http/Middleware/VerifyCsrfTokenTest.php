@@ -1,12 +1,12 @@
 <?php
 
-namespace Tests\\Unit\\Http\\Middleware;
+namespace Tests\Unit\Http\Middleware;
 
-use App\\Http\\Middleware\\VerifyCsrfToken;
-use Illuminate\\Encryption\\Encrypter;
-use Illuminate\\Http\\Request;
-use Illuminate\\Session\\TokenMismatchException;
-use Tests\\TestCase;
+use App\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Encryption\Encrypter;
+use Illuminate\Http\Request;
+use Illuminate\Session\TokenMismatchException;
+use Tests\TestCase;
 
 /** Covers the API's CSRF middleware defaults and unsafe-method enforcement. */
 class VerifyCsrfTokenTest extends TestCase
