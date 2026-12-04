@@ -1,10 +1,10 @@
 <?php
 
-namespace Tests\\Unit\\Console\\Commands;
+namespace Tests\Unit\Console\Commands;
 
-use Illuminate\\Console\\Command;
-use Symfony\\Component\\Console\\Output\\BufferedOutput;
-use Tests\\TestCase;
+use Illuminate\Console\Command;
+use Symfony\Component\Console\Output\BufferedOutput;
+use Tests\TestCase;
 
 /** Exercises RunsComposer with real local processes, without process mocks. */
 class RunsComposerTest extends TestCase
@@ -16,7 +16,7 @@ class RunsComposerTest extends TestCase
 
         try {
             $command = new class extends Command {
-                use \\App\\Console\\Commands\\Concerns\\RunsComposer;
+                use \App\Console\Commands\Concerns\RunsComposer;
 
                 protected $signature = 'test:runs-composer';
 
@@ -48,7 +48,7 @@ class RunsComposerTest extends TestCase
     public function test_process_result_reports_a_non_zero_exit_code(): void
     {
         $command = new class extends Command {
-            use \\App\\Console\\Commands\\Concerns\\RunsComposer;
+            use \App\Console\Commands\Concerns\RunsComposer;
 
             protected $signature = 'test:runs-composer-failure';
 
@@ -73,7 +73,7 @@ class RunsComposerTest extends TestCase
     public function test_output_callback_writes_stream_content_to_the_command_output(): void
     {
         $command = new class extends Command {
-            use \\App\\Console\\Commands\\Concerns\\RunsComposer;
+            use \App\Console\Commands\Concerns\RunsComposer;
 
             protected $signature = 'test:runs-composer-output';
 
