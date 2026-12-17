@@ -18,7 +18,7 @@ group "default" {
 }
 
 group "release" {
-  targets = ["fleetbase-console", "fleetbase-api", "fleetbase-socket"]
+  targets = ["fleetbase-console", "fleetbase-console-builder", "fleetbase-api", "fleetbase-socket"]
 }
 
 target "app" {
@@ -83,6 +83,20 @@ target "fleetbase-console" {
   ) : []
 }
 
+// The console's source with its dependencies installed: the production stack builds the console from
+// it on each server, because a production console takes its API address at build time.
+target "fleetbase-console-builder" {
+  context    = "./console"
+  dockerfile = "Dockerfile"
+  target     = "builder"
+  platforms  = ["linux/amd64"]
+
+  tags = notequal("", REGISTRY) ? formatlist(
+    "${REGISTRY}/fleetbase-console-builder:%s",
+    compact(["latest", VERSION])
+  ) : []
+}
+
 target "fleetbase-api" {
   context    = "./"
   dockerfile = "docker/Dockerfile"
@@ -93,6 +107,15 @@ target "fleetbase-api" {
     "${REGISTRY}/fleetbase-api:%s",
     compact(["latest", VERSION])
   ) : []
+
+  // The same registry inputs as the "app" targets, so a release-style image can ship its extensions too.
+  // Their defaults match docker/Dockerfile's, so the published image is built as before.
+  args = {
+    REGISTRY_FETCH_ENGINES = "${REGISTRY_FETCH_ENGINES}"
+    REGISTRY_SERVICE_URL   = "${REGISTRY_SERVICE_URL}"
+  }
+
+  secret = notequal("", REGISTRY_TOKEN) ? ["id=registry_token,env=REGISTRY_TOKEN"] : []
 }
 
 target "fleetbase-socket" {

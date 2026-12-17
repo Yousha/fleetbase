@@ -450,13 +450,10 @@ fi
 # Build the file using a temp file for atomicity
 OVERRIDE_TMP="${OVERRIDE_FILE}.tmp.$$"
 
-{
-  cat <<YAML_HEADER
-services:
-  application:
-    environment:
-YAML_HEADER
-
+# Everything the API-side containers need. application, queue and scheduler all get the same
+# values. Otherwise queue and scheduler keep the base file's passwordless DATABASE_URL, and
+# have no APP_KEY, mail or storage settings.
+write_api_env() {
   env_line "APP_KEY"           "$APP_KEY"
   env_line "APP_NAME"          "$APP_NAME"
   env_line "APP_URL"           "${SCHEME_API}://${HOST}:8000"
@@ -497,6 +494,14 @@ YAML_HEADER
   env_line "TWILIO_SID"          "$TWILIO_SID"
   env_line "TWILIO_TOKEN"        "$TWILIO_TOKEN"
   env_line "TWILIO_FROM"         "$TWILIO_FROM"
+}
+
+{
+  printf 'services:\n'
+  for service in application queue scheduler; do
+    printf '  %s:\n    environment:\n' "$service"
+    write_api_env
+  done
 
   cat <<YAML_SOCKET
 
@@ -573,15 +578,26 @@ success "Console configuration files updated"
 # STEP 10b — Ensure api/.env exists
 ###############################################################################
 # docker-compose.yml bind-mounts ./api/.env into the application container. When the
-# file is missing Docker creates a *directory* at that path and Laravel cannot boot.
+# file is missing Docker creates an empty *directory* at that path (owned by root on
+# Linux), and the API gets a directory where Laravel expects its .env file.
 # Values set in docker-compose.override.yml take precedence over this file, so an
 # empty file with a comment header is the correct default.
 API_ENV_FILE="api/.env"
+RECREATE_CONTAINERS=""
 if [[ -d "$API_ENV_FILE" ]]; then
-  error "$API_ENV_FILE is a directory (left behind by an earlier 'docker compose up' before the file existed)."
-  error "Remove it and re-run the installer:  sudo rm -rf $API_ENV_FILE"
-  exit 1
-elif [[ ! -f "$API_ENV_FILE" ]]; then
+  # Left behind by an earlier 'docker compose up' before the file existed. An empty
+  # directory can be removed without root (it needs write access to api/ only).
+  if rmdir "$API_ENV_FILE" 2>/dev/null; then
+    warn "Removed the empty $API_ENV_FILE directory an earlier 'docker compose up' left behind."
+    # Containers started then still mount the directory: start them again below.
+    RECREATE_CONTAINERS="--force-recreate"
+  else
+    error "$API_ENV_FILE is a directory (left behind by an earlier 'docker compose up' before the file existed)."
+    error "Remove it and re-run the installer:  sudo rm -rf $API_ENV_FILE"
+    exit 1
+  fi
+fi
+if [[ ! -f "$API_ENV_FILE" ]]; then
   mkdir -p "$(dirname "$API_ENV_FILE")"
   cat > "$API_ENV_FILE" <<'ENV_API'
 # Fleetbase API environment overrides.
@@ -598,7 +614,7 @@ fi
 ###############################################################################
 section "Starting Fleetbase Containers"
 echo "  This may take a few minutes on first run..."
-docker compose up -d
+docker compose up -d $RECREATE_CONTAINERS
 
 ###############################################################################
 # STEP 12 — Wait for database
@@ -661,6 +677,26 @@ docker compose up -d
 success "Deployment complete"
 
 ###############################################################################
+# STEP 13b — First account
+###############################################################################
+# Created now, so the sign-up page isn't left open to whoever opens the console first.
+ADMIN_CREATED=false
+if ! $NON_INTERACTIVE; then
+  section "First Account"
+  read -rp "Create the first account now? Otherwise the first person to open the console signs up. (Y/n): " ADMIN_YN
+  if [[ ! "$(lower "${ADMIN_YN:-y}")" =~ ^n ]]; then
+    ADMIN_ARGS=()
+    $CONFIG_MAIL && ADMIN_ARGS+=(--notify)
+    if bash "$PROJECT_ROOT/deploy/production/create-admin.sh" ${ADMIN_ARGS[@]+"${ADMIN_ARGS[@]}"}; then
+      ADMIN_CREATED=true
+      success "First account created"
+    else
+      warn "No first account was created. Create it on the console's sign-up page."
+    fi
+  fi
+fi
+
+###############################################################################
 # STEP 14 — Post-install summary
 ###############################################################################
 CONFIGURED_ITEMS=()
@@ -706,8 +742,12 @@ fi
 echo
 echo "  🔐  Next Steps"
 echo "      1. Open the Console URL in your browser."
-echo "      2. Complete the onboarding wizard to create your"
-echo "         initial organization and administrator account."
+if $ADMIN_CREATED; then
+  echo "      2. Sign in with the first account you just created."
+else
+  echo "      2. Complete the onboarding wizard to create your"
+  echo "         initial organization and administrator account."
+fi
 if [[ ${#SKIPPED_ITEMS[@]} -gt 0 ]]; then
   echo "      3. To configure skipped options, edit"
   echo "         docker-compose.override.yml and run:"

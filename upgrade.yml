@@ -1,0 +1,19 @@
+# What a release asks of whoever upgrades to it. Update this on every release branch: CI adds image
+# digests and the stack's hash after images are pushed, then signs the result. A release whose version
+# doesn't match this file is published as `risk: review`, which blocks automatic upgrades.
+#
+#   risk: safe | review | action
+#   stop: true means every upgrade must land on this release on its way through
+#   steps: things to know or do. kind: before-upgrade | after-upgrade, ack: read | setting
+#   migrations: true when this release, or any module version it takes, adds a migration. RELEASE.md must
+#   say the same (CI compares them: scripts/release-manifest.py check upgrade.yml RELEASE.md)
+schema: 1
+version: v0.9.10
+min_from: v0.9.5
+engine_min: 1.1.0
+risk: safe
+stop: false
+migrations: false
+downtime_minutes: 2
+notes: Security release, and sign-in works again. The API image moves to FrankenPHP 1.14.1 with PHP 8.4.28, which fixes critical PHP vulnerabilities, some allowing remote code execution, and FrankenPHP's own security fixes since 1.13.2. core-api 2.0.11 fixes v0.9.9's "A password is required." error at sign-in. registry-bridge 0.5.2 sets up an extension's database tables when it is installed. core-api 2.0.13, Fleet-Ops 0.7.9 and Storefront 0.5.2 tighten realtime channel authorization (GHSA-87vm-jfq4-c228), which stays off until SOCKETCLUSTER_AUTH_ENABLED is switched on, and a Storefront network shows its member stores from other organizations again. Extensions installed from the console now download onto your server and stay installed through upgrades. No migrations.
+steps: []

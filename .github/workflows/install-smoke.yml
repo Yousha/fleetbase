@@ -90,8 +90,11 @@ jobs:
       - name: Run non-interactive installer
         if: steps.auth.outputs.available == 'true'
         run: |
-          # The installer creates the api/.env the compose file mounts; do not pre-seed
-          # it here so the smoke test takes the same path a fresh clone does.
+          # The installer keeps an existing api/.env and writes everything else itself, so
+          # this one line is the only thing a fresh clone does not have. A CI stack must not
+          # register itself with the extensions registry: every run is a new database, a new
+          # instance key and a new runner address, so each run would add an instance there.
+          printf 'REGISTRY_AUTO_REGISTER=false\n' > api/.env
           bash scripts/docker-install.sh --non-interactive
 
       - name: Assert migrations ran
@@ -105,6 +108,15 @@ jobs:
           if grep -Eiq "pending" /tmp/migrate-status.txt; then
             echo "::error::Pending migrations remain after install"; exit 1
           fi
+
+      # The installer's override has to reach these too, or they can't sign in to the database it
+      # just locked with a password.
+      - name: Assert queue and scheduler reach the database
+        if: steps.auth.outputs.available == 'true'
+        run: |
+          set -euo pipefail
+          docker compose exec -T queue php artisan migrate:status > /dev/null
+          docker compose exec -T scheduler php artisan migrate:status > /dev/null
 
       - name: Smoke test HTTP endpoints
         if: steps.auth.outputs.available == 'true'

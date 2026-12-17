@@ -161,7 +161,7 @@ Fleetbase has three open-source mobile apps, all built with React Native. They c
 <table>
   <tr>
     <td width="34%" valign="top">
-      <img src=".github/assets/navigator-v3-today.png" alt="Navigator v3's Today screen: the next stop with a route map, ETA, distance and delivery window, a Navigate button, progress through the day's stops, drive time left, the vehicle's inspection status, and a planned break reminder" width="100%" />
+      <img src="https://fleetbase.io/images/screenshots/navigator-app/ios/navigator-app-home-screen.webp" alt="Navigator's Home screen: the driver's current order, with the road route to the next waypoint on the map, the distance and time to it, and Navigate to waypoint" width="100%" />
     </td>
     <td valign="top">
 
@@ -176,7 +176,9 @@ Fleetbase has three open-source mobile apps, all built with React Native. They c
 - **Works offline**: steps completed without signal are queued and sent once the driver is back online.
 - Four themes, seven languages including Arabic, sign-in by phone, email or a self-hosted instance's QR code, and white-label branding.
 
-[Source code](https://github.com/fleetbase/navigator-app) · [Releases](https://github.com/fleetbase/navigator-app/releases)
+To publish it without writing code, [Fleetbase AppHelm](https://apphelm.fleetbase.io/sign-up?app=navigator&utm_source=github&utm_medium=readme&utm_campaign=launch&utm_content=fleetbase) takes your Fleetbase organization and publishes Navigator as your own branded driver app in the App Store and Google Play. It gives you a live preview of a sample driver's day and store screenshots, and handles the builds and submission from your own Apple and Google accounts.
+
+[Source code](https://github.com/fleetbase/navigator-app) · [Releases](https://github.com/fleetbase/navigator-app/releases) · [Launch your app](https://apphelm.fleetbase.io/sign-up?app=navigator&utm_source=github&utm_medium=readme&utm_campaign=launch&utm_content=fleetbase) · [Overview](https://fleetbase.io/platform/navigator)
 
 </td>
   </tr>
@@ -230,7 +232,7 @@ There are three ways to run Fleetbase:
 
 ### Quickstart
 
-You need Docker with Docker Compose v2, Git, Node.js 18 or newer, and at least 4 GB of RAM allocated to Docker. Then install the Fleetbase CLI and run the interactive installer:
+You need Docker with Docker Compose v2, Git, Node.js 20.10 or newer (for the Fleetbase CLI), and at least 4 GB of RAM allocated to Docker. Then install the Fleetbase CLI and run the interactive installer:
 
 ```bash
 npm install -g @fleetbase/cli
